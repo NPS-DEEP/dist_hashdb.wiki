@@ -1,12 +1,13 @@
 The **dist_hashdb** module provides several interfaces:
 
 * `hashdb_manager_t` opens a DB manager and provides interfaces for scanning or importing hashes.
-* `hash_record_t` contains information about a hash.
-* `source_record_t` contains information about a source.
+* `scan_hash_t` contains scanned information about a hash.
+* `scan_source_t` contains scanned information about a source.
 * `hasher_t` opens a file or buffer and provides hashes suitable for scanning or importing by `hashdb_manager_t`.
+* `hasher_block_t` contains block information from hashing the next block.
 * `scan_stream_t` provides an input/output streaming interface for scanning.
 * `timestamp_t` provides timestamps useful for timing analysis.
-* Some miscellaneous interfaces are also available.
+* Other miscellaneous interfaces are also available.
 
 ## `hashdb_manager_t`
 ### `hashdb_manager_t(hashdb_dir, mode, logtext)`
@@ -76,3 +77,61 @@ This record is returned by a source file hash scan.  Fields are:
 * `zero_count`
 * `non_probative_count`
 * `source_names_t` which is an array of (repository name, filename) pairs.
+
+## `hasher_t`
+The hasher interface provides hash data from a file or buffer suitable for scan or import.  Call `next()` to obtain hashes until the input is depleted.
+### `hasher_t(filename, block_size, step_size)`
+Open a hasher to obtain hashes calculated from the given file.
+
+* `filename` The file to generate hashes from.
+* `block_size` The block size to calculate hashes from.
+* `step_size` The interval to calculate hashes along.
+
+### `hasher_t(buffer, buffer_size, block_size, step_size)`
+Open a hasher to obtain hashes calculated from the given buffer.  
+
+### `hasher_block_t next()`
+Return the next block from the hasher.  Return empty `hasher_block_t` when done.
+
+### Fields
+`hasher_t` contains the following fields:
+
+* `file_hash` The binary hash of the source file or buffer.
+* `file_size` The size of the file or buffer.
+* `count` The potential total number of hashes that may be returned.  Blocks with all zero bytes are skipped.
+* `zero_count` The number of blocks skipped because they were full of zeros.
+* `non_probative_count` The number of hashes returned that were classified as containing non-probative data.
+
+Note that count fields are not final until `next()` is done.
+
+## `hasher_block_t`
+The hasher returns this record for each hash generated, or "" fields when done.  Fields:
+
+* `offset` The offset to the hash.
+* `hash` The binary hash.
+* `k_entropy` The entropy times 1,000 as an integer.
+* `label` Any non-probative marker, if any, or "" if none.
+
+## `scan_stream_t`
+This provides a streaming I/O scanner interface.  Interfaces include:
+
+* `put(unscanned_data)` to fill the stream with data to scan
+* `get(scanned_data)` to retrieve match data.
+* `empty()` to determine that the scan stream is empty.
+
+## `timestamp_t`
+Provides timesamp interfaces:
+
+* `timestamp_t()`
+* `stamp(name)`
+
+## Other miscellaneous interfaces
+Other miscellaneous interfaces include:
+
+* `version()` returns the dist_hashdb version number
+* `create_hashdb(hashdb_dir, block_size, num_shards)` creates a database with settings:
+  * `hashdb_dir` The path to the new database.
+  * `block_size` The block size to expect, or 0 for any.
+  * `num_shards` The number of shards to split the database across.
+* `string read_media(media_image_file, media_offset, count)` reads raw bytes from the media image file from the potentially recursive offset.
+* `string read_media(media_image_file, offset, count)` reads raw bytes from the media image file from the offset.
