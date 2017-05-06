@@ -7,7 +7,7 @@ Welcome to the dist_hashdb wiki!
 * The data store engine is replaced with **RocksDB**, a log structured merge (LSM) architecture designed specifically for maximizing import speed.
 * All `source_offset` fields are removed.  These fields added bulk to the database and were still incomplete for long source offset lists which must be truncated.  Source offset information may be regenerated from source files using the `hasher_t` interface in the **dist_hashdb** library.
 * The `k_entropy` and `block_label` fields previously stored with each block hash has been removed.  These fields are provided by new hasher `hasher_t` used by both import and hash operations.
-* The database schema and the library interfaces are changed to remove the need for read-modify-write cycles.  Change is also required because **RocksDB** does not provide multi-map storage; it over-writes existing keys instead.
+* The database schema and the library interfaces are changed to remove the need for read-modify-write cycles.  Change is also required because **RocksDB** does not provide multi-map storage; it over-writes existing keys instead.  See [[RocksDB Schema]].
 * Because **dist_hashdb** supports sharding and because **RocksDB** supports HDFS, **dist_hashdb** can be used in a networked environment where the data store fits in memory without the need for swapping.
 * Although **RocksDB** data stores take more space than the previous **LMDB** data stores, we expect significant improvement when used in a distributed infrastructure.
 
