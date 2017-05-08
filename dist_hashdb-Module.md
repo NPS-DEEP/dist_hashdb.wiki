@@ -42,13 +42,13 @@ Add this block hash.  Does nothing and returns `false` if `file_hash` does not e
 * `file_hash` is the binary hash digest of the file.
 * `sub_count` is the count of times this block hash is present in the source.  `sub_count` is cumulative, so you may use `1` multiple times.  Do not add hashes for sources that have already been added or count will be off.
 
-### `scan_hash_t scan_hash(block_hash)`
+### `scan_hash_t scan_hash(block_hash, max_source_sub_counts)`
 Returns a `scan_hash_t` match record for this block hash, which will be empty if the block hash is not in the database.
 
 ### `size_t scan_hash_count(block_hash)`
 Returns the number of matches across all sources that are in the database for this block hash, zero for no matches.
 
-### `scan_source_t scan_source(file_hash)`
+### `scan_source_t scan_source(file_hash, max_names)`
 Returns a `scan_source_t` match record for this source, which will be empty if the source file hash is not in the database.
 
 ### `block_hash first_hash()`
@@ -80,6 +80,8 @@ This record is returned by a source file hash scan.  Fields are:
 * `source_names_t` which is an array of (repository name, filename) pairs.
 
 ## `hasher_t`
+**MAY NOT IMPLEMENT HASHER_T**
+
 The hasher interface provides hash data from a file or buffer suitable for scan or import.  Call `next()` to obtain hashes until the input is depleted.
 ### `hasher_t(filename, block_size, step_size, skip_calculations)`
 Open a hasher to obtain hashes calculated from the given file.
@@ -107,6 +109,8 @@ Return the next block from the hasher.  Return empty `hasher_block_t` when done.
 Note that count fields are not final until `next()` is done.
 
 ## `hasher_block_t`
+**MAY NOT IMPLEMENT HASHER_BLOCK_T**
+
 The hasher returns this record for each hash generated, or "" fields when done.  Fields:
 
 * `offset` The offset to the hash.
