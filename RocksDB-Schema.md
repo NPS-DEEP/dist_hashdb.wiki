@@ -13,6 +13,19 @@
 # **dist_hash** tables
 **dist_hash** stores source and hash information in several tables:
 
+## Source Name Store
+Stores all (repository name, filename) tuples associated with each source.
+
+* key = 1'st 8 bytes file hash + repository name + filename
+* value = null
+
+Interfaces:
+
+* `bool add(1'st 8 bytes file hash, repository name, filename)`
+  Add the (repository name, filename) tuple.  Locked.  False if file hash has already been added.
+* `names[] = get(1'st 8 bytes file hash, max)`
+  Get up to max (repository name, filename) tuples associated with this file hash.
+
 ## Source Data Store
 **source data store** maps the first 8 bytes of the source file hash to the source metadata.
 
@@ -27,25 +40,10 @@
 
 Interfaces:
 
-* `bool add(1'st 8 bytes file hash)`
-  Locked method to secure file hash and know it is new.
-* `set(1'st 8 bytes file hash, <source metadata>)`
+* `add(1'st 8 bytes file hash, <source metadata>)`
   Add source metadata to added file hash.  Use merge to log unexpected change request.
 * `data = get(1'st 8 bytes file hash)`
   Get data.
-
-## Source Name Store
-Stores all (repository name, filename) tuples associated with each source.
-
-* key = 1'st 8 bytes file hash + repository name + filename
-* value = null
-
-Interfaces:
-
-* `add(1'st 8 bytes file hash, repository name, filename)`
-  Add the (repository name, filename) tuple.
-* `names[] = get(1'st 8 bytes file hash, max)`
-  Get up to max (repository name, filename) tuples associated with this file hash.
 
 ## Hash Data Store
 Stores entropy, block label, and count metadata associated with a hash.
