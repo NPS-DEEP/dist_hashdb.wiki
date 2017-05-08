@@ -6,11 +6,10 @@ Welcome to the dist_hashdb wiki!
 
 * The data store engine is replaced with **RocksDB**, a log structured merge (LSM) architecture designed specifically for maximizing import speed.
 * All `source_offset` fields are removed.  These fields added bulk to the database and were still incomplete for long source offset lists which must be truncated.  Source offset information may be regenerated from source files using the `hasher_t` interface in the **dist_hashdb** library.
-* The `k_entropy` and `block_label` fields previously stored with each block hash has been removed.  These fields are provided by new hasher `hasher_t` used by both import and hash operations.
+* The `k_entropy` and `block_label` fields previously stored with each block hash **might be removed**.  These fields are provided by the hasher used by both import and hash operations.
 * Data storage for source IDs and mapping sources to source IDs is discontinued.  Instead, the first 8 bytes of the source hash is used.  If one billion sources are used, the probability of a source collision is 2^64/1 billion = 1 in 18 billion.  If the average source ID takes 4 bytes, then the cost in storage increases from 4 to 8 bytes per source stored.
-* The database schema and the library interfaces are changed to reduce look-ups during write.  Change is also required because **RocksDB** does not provide multi-map storage; it over-writes existing keys instead.  See [[RocksDB Schema]].
-* Because **dist_hashdb** supports sharding and because **RocksDB** supports HDFS, **dist_hashdb** can be used in a networked environment where the data store fits in memory without the need for swapping.
-* Although **RocksDB** data stores take more space than the previous **LMDB** data stores, we expect significant improvement when used in a distributed infrastructure.
+* The database schema and the library interfaces are changed to reduce look-ups during write.  Change is also required because **RocksDB** does not provide multi-map storage; it over-writes existing keys instead.  To compensate, we add data fields to keys and we use read-modify-write "merge" operations.  See [[RocksDB Schema]].
+* Although **RocksDB** is designed to be effective on one node where DB size exceeds memory size, **RocksDB** supports HDFS storage.  This means read-only scanning can be performed in a networked environment such as in an Apache Spark cluster.
 
 The **dist_hashdb** distribution consists of the **dist_hashdb** library module and the **dist_hashdb** tool:
 
